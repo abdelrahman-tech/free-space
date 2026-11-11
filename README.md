@@ -7,7 +7,7 @@ devices and reports.
 * **Back end:** C# / ASP.NET Core (minimal APIs), layered `Domain → Application → Infrastructure → Web`, no NuGet packages.
 * **Database:** PostgreSQL 18.6 (schema in `src/FreeSpace.Infrastructure/Migrations/0001_initial_schema.sql`, applied automatically at start-up).
 * **Front end:** hand-written HTML5, CSS3 and ES modules (no framework, no build step), one font family (Bricolage Grotesque, SIL OFL), warm red-brown palette, usable from phone to desktop.
-* **Class diagram and schema:** `/home/claude/class-diagram` (`domain.puml`, `services.puml`) and `/home/claude/room-db-schema` (`schema.sql`, `database-schema.md`, `schema-erd.png`).
+
 
 ## Versions, and one honest deviation
 
