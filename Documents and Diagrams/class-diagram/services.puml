@@ -1,0 +1,65 @@
+@startuml services-class-diagram
+title Room Availability System - Service (Control) Layer
+!include style.iuml
+
+class AuthService <<service>> {
+  +login(username: String, password: String) : String
+  +logout(token: String) : void
+  +authenticate(token: String) : User
+  +authorize(user: User, code: String) : Boolean
+}
+class UserManagementService <<service>> {
+  +createUser(data: UserData) : User
+  +updateUser(userId: UUID, data: UserData) : User
+  +deleteUser(userId: UUID) : void
+  +setPermissions(userId: UUID, codes: Set<String>) : void
+  +approveDevice(deviceId: UUID) : Device
+  +revokeDevice(deviceId: UUID) : void
+}
+class RoomService <<service>> {
+  +listRooms() : List<Room>
+  +listAvailableRooms() : List<Room>
+  +createRoom(data: RoomData) : Room
+  +updateRoom(roomId: UUID, data: RoomData) : Room
+  +deleteRoom(roomId: UUID) : void
+  +regenerateQRCode(roomId: UUID) : QRCode
+}
+class DeviceVerificationService <<service>> {
+  +requestEnrollment(user: Instructor, publicKey: String, label: String) : Device
+  +issueChallenge(user: Instructor, deviceId: UUID) : ScanChallenge
+  +verify(user: Instructor, challengeId: UUID, signature: Bytes) : Boolean
+}
+class OccupancyService <<service>> {
+  +checkIn(user: Instructor, qrToken: String, challengeId: UUID, signature: Bytes) : OccupancySession
+  +checkOut(user: Instructor) : OccupancySession
+  +autoCheckout(session: OccupancySession) : void
+}
+class AutoCheckoutScheduler <<timer>> {
+  -intervalSeconds : Integer
+  +tick() : void
+  +findExpired(now: DateTime) : List<OccupancySession>
+}
+class RoomStatusPublisher <<observer>> {
+  +subscribe(clientId: String) : void
+  +unsubscribe(clientId: String) : void
+  +broadcast(room: Room) : void
+}
+class ReportService <<service>> {
+  +generateUsageReport(from: Date, to: Date) : UsageReport
+}
+
+note bottom of AuthService
+  Every state-changing service call is guarded by
+  authenticate() + authorize() (NFR-2).
+end note
+
+AutoCheckoutScheduler -right-> OccupancyService : autoCheckout()  [UC-5]
+OccupancyService ..> DeviceVerificationService : <<include>>  [UC-3 -> UC-6]
+OccupancyService -down-> RoomStatusPublisher : notify
+RoomService -down-> RoomStatusPublisher : notify
+
+AuthService -[hidden]right- UserManagementService
+UserManagementService -[hidden]right- RoomService
+RoomService -[hidden]right- ReportService
+
+@enduml

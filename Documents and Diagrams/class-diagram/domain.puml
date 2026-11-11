@@ -1,0 +1,176 @@
+@startuml domain-class-diagram
+title Room Availability System - Domain Class Diagram
+!include style.iuml
+
+' ===================== USERS =====================
+abstract class User {
+  -userId : UUID
+  -username : String
+  -passwordHash : String
+  -fullName : String
+  -email : String
+  -isActive : Boolean
+  -createdAt : DateTime
+  +verifyPassword(plain: String) : Boolean
+  +hasPermission(code: String) : Boolean
+  +deactivate() : void
+}
+class Instructor {
+  -employeeId : String
+  -title : InstructorTitle
+  -department : String
+  +getActiveSession() : OccupancySession
+  +getApprovedDevices() : List<Device>
+}
+class Admin {
+  -office : String
+}
+class Permission {
+  -code : String
+  -description : String
+}
+
+' ===================== DEVICES (public-key verification) =====================
+class Device {
+  -deviceId : UUID
+  -publicKey : String
+  -keyAlgorithm : String
+  -fingerprint : String
+  -label : String
+  -status : DeviceStatus
+  -requestedAt : DateTime
+  -approvedAt : DateTime
+  +verifySignature(challenge: ScanChallenge, signature: Bytes) : Boolean
+  +approve() : void
+  +revoke() : void
+  +isApproved() : Boolean
+}
+class ScanChallenge {
+  -challengeId : UUID
+  -nonce : Bytes
+  -issuedAt : DateTime
+  -expiresAt : DateTime
+  -consumed : Boolean
+  +isValid(now: DateTime) : Boolean
+  +consume() : void
+}
+
+' ===================== ROOMS =====================
+abstract class Room {
+  -roomId : UUID
+  -code : String
+  -building : String
+  -floor : Integer
+  -capacity : Integer
+  -status : RoomStatus
+  -defaultDurationMinutes : Integer
+  -version : Long
+  +isAvailable() : Boolean
+  +occupy() : void
+  +release() : void
+  +getCurrentSession() : OccupancySession
+}
+class LectureHall {
+  -isAmphitheater : Boolean
+}
+class Lab {
+  -labType : String
+}
+class QRCode {
+  -qrId : UUID
+  -token : String
+  -payload : String
+  -generatedAt : DateTime
+  -isActive : Boolean
+  +generate() : void
+  +regenerate() : void
+  +matches(scannedToken: String) : Boolean
+  +toImage() : Image
+}
+class ScheduleSlot {
+  -slotId : UUID
+  -dayOfWeek : DayOfWeek
+  -startTime : Time
+  -endTime : Time
+  -courseCode : String
+  -effectiveFrom : Date
+  -effectiveTo : Date
+  +durationMinutes() : Integer
+}
+
+' ===================== USAGE / REPORTING =====================
+class OccupancySession {
+  -sessionId : UUID
+  -checkInTime : DateTime
+  -expectedEndTime : DateTime
+  -checkOutTime : DateTime
+  -checkOutType : CheckOutType
+  +isActive() : Boolean
+  +isExpired(now: DateTime) : Boolean
+  +close(type: CheckOutType, at: DateTime) : void
+  +actualMinutes() : Integer
+}
+class UsageReport {
+  -reportId : UUID
+  -periodStart : Date
+  -periodEnd : Date
+  -generatedAt : DateTime
+  +totalScheduledMinutes() : Integer
+  +totalActualMinutes() : Integer
+  +utilizationRate() : Double
+}
+class UsageReportEntry {
+  -date : Date
+  -scheduledMinutes : Integer
+  -actualMinutes : Integer
+  +varianceMinutes() : Integer
+}
+
+' ===================== ENUMERATIONS =====================
+class InstructorTitle <<enumeration>> {
+  DOCTOR
+  TEACHING_ASSISTANT
+}
+class DeviceStatus <<enumeration>> {
+  PENDING
+  APPROVED
+  REVOKED
+}
+class RoomStatus <<enumeration>> {
+  AVAILABLE
+  OCCUPIED
+}
+class CheckOutType <<enumeration>> {
+  MANUAL
+  AUTO
+}
+
+' ===================== INHERITANCE =====================
+User <|-down- Instructor
+User <|-down- Admin
+Room <|-down- LectureHall
+Room <|-down- Lab
+
+' ===================== COMPOSITION =====================
+Instructor "1" *-down- "0..*" Device : owns
+Room "1" *-down- "1" QRCode : identifiedBy
+UsageReport "1" *-down- "0..*" UsageReportEntry : contains
+
+' ===================== AGGREGATION =====================
+User "0..*" o-right- "0..*" Permission : holds
+Room "1" o-down- "0..*" ScheduleSlot : timetable
+
+' ===================== ASSOCIATION =====================
+OccupancySession "0..*" -up-> "1" Instructor : conductedBy
+OccupancySession "0..*" -left-> "1" Device : scannedFrom
+OccupancySession "0..*" -right-> "1" Room : occupies
+UsageReportEntry "0..*" -down-> "1" Room : measures
+Device "1" -down- "0..*" ScanChallenge : issues
+
+' ===================== enum usage (dependency) =====================
+Instructor .right.> InstructorTitle
+Device .left.> DeviceStatus
+Room .right.> RoomStatus
+OccupancySession .down.> CheckOutType
+
+@enduml

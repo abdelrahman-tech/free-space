@@ -1,0 +1,133 @@
+---
+config:
+  layout: elk
+---
+erDiagram
+  admins {
+    uuid user_id PK,FK
+    user_type user_type FK
+    varchar office
+  }
+  devices {
+    uuid device_id PK
+    uuid instructor_id FK
+    varchar label
+    text public_key
+    varchar key_algorithm
+    char key_fingerprint UK
+    bool attestation_verified
+    device_status status
+    timestamptz enrolled_at
+    timestamptz approved_at
+  }
+  instructors {
+    uuid user_id PK,FK
+    user_type user_type FK
+    varchar employee_id UK
+    instructor_title title
+    varchar department
+  }
+  labs {
+    uuid room_id PK,FK
+    room_type room_type FK
+    varchar lab_type
+  }
+  lecture_halls {
+    uuid room_id PK,FK
+    room_type room_type FK
+    bool is_amphitheater
+  }
+  occupancy_sessions {
+    uuid session_id PK
+    uuid room_id FK
+    uuid instructor_id FK
+    uuid device_id FK
+    timestamptz check_in_time
+    timestamptz expected_end_time
+    timestamptz check_out_time
+    check_out_type check_out_type
+  }
+  permissions {
+    int2 permission_id PK
+    varchar code UK
+    varchar description
+  }
+  qr_codes {
+    uuid qr_id PK
+    uuid room_id FK,UK
+    varchar token UK
+    text payload
+    timestamptz generated_at
+    bool is_active
+  }
+  rooms {
+    uuid room_id PK
+    room_type room_type
+    varchar code UK
+    varchar building
+    int2 floor
+    int4 capacity
+    room_status status
+    int4 default_duration_minutes
+    int8 version
+  }
+  scan_challenges {
+    uuid challenge_id PK
+    uuid device_id FK
+    bytea nonce UK
+    timestamptz issued_at
+    timestamptz expires_at
+    bool consumed
+  }
+  schedule_slots {
+    uuid slot_id PK
+    uuid room_id FK
+    int2 day_of_week
+    time start_time
+    time end_time
+    varchar course_code
+    date effective_from
+    date effective_to
+  }
+  usage_report_entries {
+    uuid report_id PK,FK
+    uuid room_id PK,FK
+    date entry_date PK
+    int4 scheduled_minutes
+    int4 actual_minutes
+  }
+  usage_reports {
+    uuid report_id PK
+    date period_start
+    date period_end
+    timestamptz generated_at
+  }
+  user_permissions {
+    uuid user_id PK,FK
+    int2 permission_id PK,FK
+  }
+  users {
+    uuid user_id PK
+    user_type user_type
+    varchar username
+    text password_hash
+    varchar full_name
+    varchar email
+    bool is_active
+    timestamptz created_at
+  }
+  devices ||..o{ occupancy_sessions : "device_id+instructor_id"
+  devices ||..o{ scan_challenges : "device_id"
+  instructors ||..o{ devices : "instructor_id"
+  instructors ||..o{ occupancy_sessions : "instructor_id"
+  permissions ||--o{ user_permissions : "permission_id"
+  rooms ||--o{ usage_report_entries : "room_id"
+  rooms ||--o| labs : "room_id"
+  rooms ||--o| lecture_halls : "room_id"
+  rooms ||..o{ occupancy_sessions : "room_id"
+  rooms ||..o{ schedule_slots : "room_id"
+  rooms ||..o| qr_codes : "room_id"
+  usage_reports ||--o{ usage_report_entries : "report_id"
+  users ||--o{ user_permissions : "user_id"
+  users ||--o| admins : "user_id"
+  users ||--o| instructors : "user_id"
