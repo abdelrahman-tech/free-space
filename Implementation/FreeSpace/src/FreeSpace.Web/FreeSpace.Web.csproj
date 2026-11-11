@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <RootNamespace>FreeSpace.Web</RootNamespace>
+    <InvariantGlobalization>false</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\FreeSpace.Application\FreeSpace.Application.csproj" />
+    <ProjectReference Include="..\FreeSpace.Domain\FreeSpace.Domain.csproj" />
+    <ProjectReference Include="..\FreeSpace.Infrastructure\FreeSpace.Infrastructure.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The pages are served from the build output (FreeSpaceApplication looks for <base directory>/wwwroot). -->
+    <Content Update="wwwroot\**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="FreeSpace.Web.Tests" />
+  </ItemGroup>
+</Project>

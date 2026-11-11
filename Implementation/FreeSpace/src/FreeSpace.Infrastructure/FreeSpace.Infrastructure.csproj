@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\FreeSpace.Application\FreeSpace.Application.csproj" />
+    <ProjectReference Include="..\FreeSpace.Domain\FreeSpace.Domain.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="FreeSpace.Infrastructure.Tests" />
+    <EmbeddedResource Include="Migrations\*.sql" />
+  </ItemGroup>
+</Project>

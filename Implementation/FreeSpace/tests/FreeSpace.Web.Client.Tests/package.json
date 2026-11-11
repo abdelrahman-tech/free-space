@@ -1,0 +1,14 @@
+{
+  "name": "freespace-web-client-tests",
+  "private": true,
+  "type": "module",
+  "description": "Unit tests (node:test) and browser tests (Playwright) for the Free Space web client in src/FreeSpace.Web/wwwroot.",
+  "scripts": {
+    "test": "node --test \"core/*.test.js\"",
+    "test:e2e": "node --test --test-concurrency=1 \"e2e/*.test.js\""
+  },
+  "devDependencies": {
+    "fake-indexeddb": "^6.2.7",
+    "linkedom": "^0.18.0"
+  }
+}

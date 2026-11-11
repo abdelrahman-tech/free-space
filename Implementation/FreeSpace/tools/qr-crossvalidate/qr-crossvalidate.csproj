@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Dev tool, intentionally NOT part of FreeSpace.slnx: dumps QR matrices for independent decoding. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>FreeSpace.Tools.QrCrossValidate</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\FreeSpace.Domain\FreeSpace.Domain.csproj" />
+  </ItemGroup>
+</Project>

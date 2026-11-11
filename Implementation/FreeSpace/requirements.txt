@@ -1,0 +1,13 @@
+# Free Space - technology requirements
+# A .txt file cannot run itself. This file is the specification; the scripts below read the same list, check the host and install what is missing:
+#   Linux / macOS :  bash scripts/install-requirements.sh [--check-only] [--with-tests] [--yes]
+#   Windows       :  powershell -ExecutionPolicy Bypass -File scripts\install-requirements.ps1 [-CheckOnly] [-WithTests]
+#
+# name            minimum    needed for
+dotnet-sdk        10.0.100   building and running the application (global.json rolls forward to 10.0.403 or newer)
+postgresql        18.0       the database (verified with 18.6)
+#
+# --with-tests only:
+nodejs            22.0       client unit tests and browser tests
+python3           3.10       test-count and diagram-conformance checkers
+chromium          (npm)      installed with: npx playwright install chromium

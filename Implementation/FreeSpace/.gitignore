@@ -1,0 +1,10 @@
+bin/
+obj/
+*.user
+TestResults/
+test-results/
+node_modules/
+.vs/
+freespace.local.json
+data/
+*.pfx

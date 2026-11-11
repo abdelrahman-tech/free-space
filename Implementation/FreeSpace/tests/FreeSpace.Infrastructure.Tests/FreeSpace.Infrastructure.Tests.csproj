@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Sql\*.sql" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\FreeSpace.TestKit\FreeSpace.TestKit.csproj" />
+    <ProjectReference Include="..\..\src\FreeSpace.Infrastructure\FreeSpace.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\FreeSpace.Application\FreeSpace.Application.csproj" />
+    <ProjectReference Include="..\..\src\FreeSpace.Domain\FreeSpace.Domain.csproj" />
+  </ItemGroup>
+</Project>

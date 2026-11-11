@@ -1,0 +1,323 @@
+<h1 class="chapter first" id="ch1"><span class="num">1</span>About Free Space</h1>
+<p>Free Space shows, in real time, which lecture halls and labs of the college are <span class="pill free">Free</span> and which are <span class="pill busy">Occupied</span>. An instructor claims a room by scanning the QR code on its door with a registered phone, and releases it by checking out, or the system releases it automatically when the time ends. Administrators manage rooms, timetables, users, phones and usage reports.</p>
+<h2>Who uses it</h2>
+<table><thead><tr><th>Role</th><th>What they do</th><th>Typical permissions</th></tr></thead><tbody>
+<tr><td><strong>Anyone signed in</strong></td><td>Reads the live board of rooms and their status.</td><td><code>VIEW_ROOMS</code></td></tr>
+<tr><td><strong>Instructor</strong> (doctor or teaching assistant)</td><td>Registers a phone, checks in to and out of rooms.</td><td><code>VIEW_ROOMS</code>, <code>CHECK_IN</code></td></tr>
+<tr><td><strong>Administrator</strong></td><td>Manages rooms, timetable, phones, users and reports. Each duty is its own permission, so one administrator can be given only part of the work.</td><td><code>MANAGE_ROOMS</code>, <code>MANAGE_DEVICES</code>, <code>MANAGE_USERS</code>, <code>VIEW_REPORTS</code></td></tr>
+<tr><td><strong>The system timer</strong></td><td>Releases rooms automatically when the booked time ends.</td><td>(background worker)</td></tr>
+</tbody></table>
+<p>The menu only shows the pages your permissions allow; a page you cannot open is simply not listed.</p>
+<h2>How a check-in is trusted</h2>
+<p>Earlier designs identified a phone by its MAC address. Free Space uses a <strong>device-bound key</strong> instead: when you register a phone, it creates a private key that never leaves the phone and sends the matching public key to the server. An administrator approves the phone once. Every scan then signs a one-time challenge, so a copied QR photo or a copied username is not enough to check in.</p>
+<div class="flow"><div><b>1 Register</b>Phone creates its key pair; the public key goes to the server.</div><div class="arrow">&rarr;</div><div><b>2 Approve</b>An administrator compares the fingerprint and approves.</div><div class="arrow">&rarr;</div><div><b>3 Scan</b>Phone camera reads the door QR code.</div><div class="arrow">&rarr;</div><div><b>4 Sign</b>Phone signs a one-time challenge; the server checks it.</div><div class="arrow">&rarr;</div><div><b>5 Occupied</b>The room turns occupied on every board.</div></div>
+<h2>Conventions in this manual</h2>
+<div class="callout note"><b class="t">Note</b><p>Background information.</p></div>
+<div class="callout tip"><b class="t">Tip</b><p>A quicker or safer way to do something.</p></div>
+<div class="callout caution"><b class="t">Caution</b><p>Something that can surprise you or needs a decision.</p></div>
+<div class="callout warn"><b class="t">Warning</b><p>Something that can lock you out or lose data.</p></div>
+<p>Page names are written as they appear in the menu, for example <strong>My phones</strong>. Commands and file names use <code>this style</code>.</p>
+
+<h1 class="chapter" id="ch2"><span class="num">2</span>Getting started: for users</h1>
+<h2>2.1 Signing in</h2>
+<ol class="steps"><li>Open the address your administrator gave you (for example <code>https://freespace.college.edu</code>).</li><li>Enter your username and password on the <strong>Sign in</strong> page and press the sign-in button.</li><li>You land on <strong>Rooms</strong>. Use the menu button at the top on a phone, or the bar at the top on a computer.</li></ol>
+<div class="callout warn"><b class="t">Lock-out</b><p>Five wrong passwords in 15 minutes from the same network address lock sign-in for that account from that address for 15 minutes. Other people are not affected, and you can try again once the time has passed. (If someone guesses your password from many addresses at once, the account is locked for everyone for 5 minutes.) An administrator can reset your password at any time.</p></div>
+<p>Sessions last 8 hours by default. After a password change or an administrator resetting your password you must sign in again.</p>
+<h2>2.2 Reading the room board</h2>
+<p><strong>Rooms</strong> lists every room as a card with its code, building, floor, seats and type, and a status pill. The board updates on its own while the page is open, so there is no need to refresh. Use the search box and filters to narrow the list. When a room is occupied the card shows who is in it and since when; times are shown in your browser's time zone.</p>
+<p>Status never relies on colour alone: <span class="pill free">Free</span> and <span class="pill busy">Occupied</span> also differ in text and shape.</p>
+<h2>2.3 Instructors: register your phone (once)</h2>
+<ol class="steps"><li>On the phone you will use, sign in and open <strong>My phones</strong>.</li><li>Press <strong>Register this phone</strong>. The phone creates its key and the page lists it as <span class="pill wait">Waiting for approval</span>.</li><li>Ask an administrator to approve it. When it is approved the status changes to <em>Approved</em>; press <strong>Check status</strong> to refresh.</li></ol>
+<div class="callout caution"><b class="t">Secure connection needed</b><p>Browsers only allow key creation on a secure (<code>https</code>) address. If the page says a secure connection is needed, open the site through the <code>https</code> address.</p></div>
+<ul><li>You may keep up to <strong>5</strong> live (non-revoked) phones.</li><li>If an administrator revokes a phone, the page offers <strong>Register again</strong>; the phone needs a new approval.</li><li>A lost phone: ask an administrator to revoke it straight away.</li></ul>
+<h2>2.4 Instructors: check in and check out</h2>
+<ol class="steps"><li>Stand at the room door and scan the QR code with the phone's camera. It opens the <strong>Check in</strong> page.</li><li>The page checks the phone, then shows <strong>You are in</strong> followed by the room code. The room is now occupied on every board.</li><li>When you leave, press <strong>Check out now</strong> (on this page or under <strong>My phones</strong>).</li></ol>
+<p>If you forget, the room is released automatically when the booked time ends, and the page tells you <em>Your time in this room has ended</em>. The default booking length is set per room by an administrator.</p>
+<table><thead><tr><th>You see</th><th>Meaning and what to do</th></tr></thead><tbody>
+<tr><td>This is not a room code</td><td>The link is not a Free Space door code. Scan the QR code on the door.</td></tr>
+<tr><td>A secure connection is needed</td><td>Open the site over <code>https</code>.</td></tr>
+<tr><td>Waiting for approval</td><td>Your phone is registered but not approved yet. The page keeps checking; press <strong>Check again</strong> if it stops.</td></tr>
+<tr><td>This phone was removed</td><td>An administrator revoked it. Press <strong>Register this phone again</strong> and wait for approval.</td></tr>
+<tr><td>This room is already in use</td><td>Someone checked in first. Ask them to check out or choose another room.</td></tr>
+<tr><td>You are already checked in to a room</td><td>One room at a time: check out of the first room.</td></tr>
+<tr><td>This code is no longer valid</td><td>The door code was replaced or switched off. Ask an administrator for the new one.</td></tr>
+<tr><td>Check-in was refused</td><td>The message under it gives the reason. <strong>Try again</strong>, or contact an administrator.</td></tr>
+</tbody></table>
+<h2>2.5 Your account</h2>
+<p><strong>Account</strong> shows your profile (name and email you may edit) and a <strong>Change password</strong> form: enter the current password, the new one twice, and save. The new password must differ from the current one; the form tells you what is missing. Changing it signs out all your sessions.</p>
+
+<h2>2.6 Administrators</h2>
+<p>Each page below appears only if you hold the permission in brackets.</p>
+<h3>Manage rooms (<code>MANAGE_ROOMS</code>)</h3>
+<ul><li><strong>New room</strong>: type (<em>Lecture hall</em> or <em>Lab</em>), room code, building, floor, seats, default booking in minutes, amphitheatre seating (halls) or lab type (labs).</li><li><strong>Edit</strong> and <strong>Delete</strong> from the room's row. A room that is occupied, or that already has usage history, cannot be deleted, so reports stay correct.</li><li><strong>QR code</strong> column: <strong>Print</strong> opens a printable sign for the door. A code can be regenerated or switched off; the old printed sign then stops working, so print the new one before you remove the old one.</li></ul>
+<h3>Timetable (<code>MANAGE_ROOMS</code>)</h3>
+<p>The weekly schedule: for each room, add slots by day and start and end time. Overlapping slots in the same room are refused (a slot may start exactly when another ends). Reports compare these scheduled hours with the time rooms were actually used.</p>
+<h3>Phones (<code>MANAGE_DEVICES</code>)</h3>
+<p>Filter by <em>All phones</em>, <em>Waiting for approval</em>, <em>Approved</em> or <em>Revoked</em>. Each row shows the instructor, phone, status, registration time and a short <strong>fingerprint</strong> of the public key.</p>
+<ol class="steps"><li>Ask the instructor to read the fingerprint shown on their <strong>My phones</strong> page.</li><li>Check it matches the row, then press <strong>Approve</strong>.</li><li>To remove a lost or retired phone press <strong>Revoke</strong>; it stops working immediately.</li></ol>
+<h3>Users (<code>MANAGE_USERS</code>)</h3>
+<ul><li>Create instructor or administrator accounts (instructors need an employee ID and title). New instructors start with <code>VIEW_ROOMS</code> and <code>CHECK_IN</code>.</li><li>Edit a profile, set permissions, reset a password (the person is signed out everywhere), deactivate or reactivate. "Deleting" an account deactivates it, checks the person out of any room and revokes their phones; history is kept.</li></ul>
+<div class="callout caution"><b class="t">Limits that protect the system</b><p>You can only grant permissions you hold yourself, and you cannot manage an account that holds a permission you lack. You cannot delete your own account, and the last active user manager cannot be removed.</p></div>
+<h3>Reports (<code>VIEW_REPORTS</code>)</h3>
+<p>Choose <strong>From</strong> and <strong>To</strong> dates and press <strong>Generate a report</strong>. The result lists, per room and per day, the <em>Scheduled</em> time, the time <em>Used</em>, the <em>Difference</em> and the <em>Utilisation</em>. Earlier reports stay in the list; press <strong>View</strong> to reopen one.</p>
+
+<h1 class="chapter" id="ch3"><span class="num">3</span>Getting started: for developers</h1>
+<h2>3.1 What you need</h2>
+<table><thead><tr><th>Tool</th><th>Minimum</th><th>Used for</th></tr></thead><tbody>
+<tr><td>.NET SDK</td><td>10.0.100 (<code>global.json</code> rolls forward to 10.0.403+)</td><td>Build and run (verified with SDK 10.0.114)</td></tr>
+<tr><td>PostgreSQL</td><td>18.0 (verified with 18.6)</td><td>Database and integration tests</td></tr>
+<tr><td>Node.js, Python 3</td><td>22, 3.10</td><td>Client tests and the checker scripts (optional)</td></tr></tbody></table>
+<p>Check or install them with <code>bash scripts/install-requirements.sh --check-only --with-tests</code> (Windows: <code>scripts\install-requirements.ps1 -CheckOnly -WithTests</code>). The list itself is <code>requirements.txt</code>.</p>
+<h2>3.2 First run (also the demo setup)</h2>
+<pre><code># once: creates the database, database user, secret keys, first administrator and freespace.local.json
+dotnet run --project src/FreeSpace.Web -c Release -- setup
+# every time
+dotnet run --project src/FreeSpace.Web -c Release</code></pre>
+<p>Run both from the folder that holds <code>FreeSpace.slnx</code>. <code>setup</code> asks for the PostgreSQL <code>postgres</code> password and prints the administrator login once. Starting the site prints the address for this computer and for phones on the same Wi-Fi.</p>
+<div class="callout tip"><b class="t">First sign-in</b><p>Sign in as the administrator that <code>setup</code> printed (username <code>admin</code> unless you chose another). Lost it? Open <code>freespace.local.json</code> and read <code>FreeSpace</code> &rarr; <code>Bootstrap</code> &rarr; <code>AdminUsername</code> / <code>AdminPassword</code>. Create an instructor under <strong>Users</strong> for phone check-ins (full walk-through in chapter 10).</p></div>
+<div class="callout caution"><b class="t">Setup again</b><p>Running <code>setup</code> a second time is refused while <code>freespace.local.json</code> exists. Add <code>--force</code> to redo it: the database user gets a new password and a new administrator password is printed. The database and its data are kept.</p></div>
+<div class="callout note"><b class="t">If start-up stops with an error</b><p>Start-up errors are written as plain sentences with the fix. The ones met on a first Windows run, and what they mean, are collected in chapter 10.</p></div>
+<p>The schema is applied automatically at start-up from <code>src/FreeSpace.Infrastructure/Migrations</code>. For server settings see chapter 7.</p>
+<h2>3.2a Using it over Wi-Fi (local-network mode)</h2>
+<ul><li>Phones only allow the browser's key store on secure pages, so the site serves HTTPS with its own certificate. Each phone shows a one-time warning: <i>Advanced, then continue</i>.</li>
+<li>Allow the port in Windows Firewall once (administrator PowerShell): <code>netsh advfirewall firewall add rule name="Free Space" dir=in action=allow protocol=TCP localport=5443</code>.</li>
+<li>QR codes contain the address. If the computer's address changes, print the codes again, or pin a stable address with <code>FreeSpace__Lan__Address</code> (a Windows Mobile hotspot is always <code>192.168.137.1</code>).</li>
+<li>Type the whole address on the phone, <code>https://&lt;address&gt;:5443</code>. A bare IP often becomes <code>http://</code>, which this port refuses ("empty response").</li></ul>
+<div class="callout caution"><b class="t">Phone times out, but the laptop works?</b><p>Windows Firewall is dropping the phone's connection. Chapter 10 (symptom 6) has the checks, including the hidden "Block" rule that Windows creates when the first <em>Allow access?</em> dialog is dismissed. When that dialog appears, tick both Private and Public and press Allow.</p></div>
+<h2>3.3 Build and test</h2>
+<div class="callout note"><b class="t">Optional for running the site</b><p>You do not need this section to use the site. It rebuilds the code and runs the automated tests. Most tests create throw-away databases, so they need a PostgreSQL login that may create databases and roles (set <code>FREESPACE_TEST_DB</code> to the <code>postgres</code> account's connection string first). The full run takes several minutes.</p></div>
+<pre><code>dotnet build FreeSpace.slnx -c Release
+dotnet tests/FreeSpace.Domain.Tests/bin/Release/net10.0/FreeSpace.Domain.Tests.dll --quiet --tsv test-results/domain.tsv
+python3 tools/check_test_counts.py test-results/domain.tsv        # 5-10 cases per tested method
+cd tests/FreeSpace.Web.Client.Tests &amp;&amp; npm install &amp;&amp; npm test      # client unit tests
+node --test --test-concurrency=1 e2e/journey.test.js              # real-browser journey (needs Release build of src/FreeSpace.Web)</code></pre>
+<p>Integration tests need PostgreSQL: set <code>FREESPACE_TEST_DB</code> (and <code>FREESPACE_E2E_DB_SERVER</code> for the browser tests) to a connection string of a role that may create databases. Each test creates and drops its own database. The test runner is <code>tests/FreeSpace.TestKit</code>; flags are <code>--filter</code>, <code>--list</code>, <code>--tsv</code>, <code>--timeout</code>, <code>--quiet</code>.</p>
+<h2>3.4 Architecture in one picture</h2>
+<table><thead><tr><th>Layer (project)</th><th>Knows about</th><th>Contains</th></tr></thead><tbody>
+<tr><td><strong>Domain</strong> (<code>FreeSpace.Domain</code>)</td><td>nothing else</td><td>Entities and rules of the class diagram: users, rooms, devices, occupancy sessions, reports, QR code encoder.</td></tr>
+<tr><td><strong>Application</strong></td><td>Domain</td><td>Services (one per use-case group), repository interfaces, session tokens, login throttle, live-update publisher.</td></tr>
+<tr><td><strong>Infrastructure</strong></td><td>Application, Domain</td><td>PostgreSQL client, repositories, migrations, clock.</td></tr>
+<tr><td><strong>Web</strong></td><td>all of the above</td><td>HTTP endpoints, security middleware, background workers, configuration, and the static pages in <code>wwwroot</code>.</td></tr></tbody></table>
+<p>Dependencies point inwards: Domain has no references; the Web project wires everything together in <code>FreeSpaceApplication.cs</code>.</p>
+<h2>3.5 Where do I change...?</h2>
+<table><thead><tr><th>I want to...</th><th>Go to</th></tr></thead><tbody>
+<tr><td>Change a business rule (for example the 5-phone cap)</td><td><code>src/FreeSpace.Application/Devices/DeviceService.cs</code> or the entity in <code>src/FreeSpace.Domain/Devices</code></td></tr>
+<tr><td>Add an API endpoint</td><td>A file in <code>src/FreeSpace.Web/Api/Endpoints</code>, DTOs in <code>Api/Dtos.cs</code>, mapping in <code>Api/Mapping.cs</code></td></tr>
+<tr><td>Change a table or query</td><td>New migration in <code>src/FreeSpace.Infrastructure/Migrations</code> and the matching <code>Persistence/Postgres*Repository.cs</code></td></tr>
+<tr><td>Change who may do what</td><td><code>src/FreeSpace.Domain/Users/PermissionCodes.cs</code>, the service's <code>actor.Require(...)</code> call, and the menu in <code>wwwroot/js/core/session.js</code></td></tr>
+<tr><td>Change a page</td><td><code>wwwroot/*.html</code>, <code>wwwroot/admin/*.html</code> and the script of the same name in <code>wwwroot/js/pages</code></td></tr>
+<tr><td>Change colours, spacing or font</td><td>Design tokens at the top of <code>wwwroot/css/freespace.css</code></td></tr>
+<tr><td>Change first-run setup or Wi-Fi/HTTPS behaviour</td><td><code>src/FreeSpace.Web/Setup</code>, <code>src/FreeSpace.Web/Lan</code> and their tests in <code>tests/FreeSpace.Web.Tests</code></td></tr>
+<tr><td>Change a setting or default</td><td><code>src/FreeSpace.Web/Configuration/FreeSpaceSettings.cs</code> and its tests</td></tr>
+<tr><td>Change security headers, CSRF, rate limits, audit log</td><td><code>src/FreeSpace.Web/Security</code></td></tr></tbody></table>
+<h2>3.6 House rules</h2>
+<ul><li><strong>Test first, 5 to 10 cases per method.</strong> Cover edge cases and boundaries, and choose cases likely to fail. <code>tools/check_test_counts.py</code> enforces the count.</li><li><strong>Descriptive names.</strong> No single-letter variables or parameters.</li><li><strong>No NuGet or npm packages in the product.</strong> The PostgreSQL client and the test runner are in-house; see <code>README.md</code> for the swap path to Npgsql and xUnit.</li><li><strong>Warnings are errors</strong> (<code>Directory.Build.props</code>), nullable references on.</li><li>The page layout rules (no overflow, text at least 16 px, touch targets at least 44 px) are enforced by <code>e2e/layout.test.js</code>.</li></ul>
+
+<h2>3.7 Inspecting the running system</h2>
+<p>Reading the stored data and the code side by side is the quickest way to understand the project.</p>
+<table><thead><tr><th>What</th><th>How</th></tr></thead><tbody>
+<tr><td>Database, graphical</td><td>pgAdmin (installed with PostgreSQL on Windows). Add a server: host <code>127.0.0.1</code>, port <code>5432</code>, database <code>freespace</code>, the user and password from the <code>ConnectionString</code> in <code>freespace.local.json</code>.</td></tr>
+<tr><td>Database, command line</td><td><code>psql -h 127.0.0.1 -U freespace_app -d freespace</code>, then <code>\dt</code> lists tables and <code>\d rooms</code> shows one table's columns and constraints.</td></tr>
+<tr><td>Useful tables</td><td><code>users</code>, <code>instructors</code>, <code>devices</code> (status PENDING / APPROVED / REVOKED), <code>rooms</code>, <code>qr_codes</code>, <code>schedule_slots</code>, <code>occupancy_sessions</code> (a row with an empty <code>check_out_time</code> is a room in use), <code>usage_reports</code>, <code>schema_migrations</code>.</td></tr>
+<tr><td>Passwords</td><td>Only a salted hash is stored in <code>users.password_hash</code>, never the password.</td></tr>
+<tr><td>Follow one action</td><td>Do it in the browser, then run <code>SELECT * FROM occupancy_sessions ORDER BY check_in_time DESC LIMIT 5;</code> or <code>SELECT label, status FROM devices;</code>. Compare the rows with the schema document (chapter 5) and the endpoint in <code>src/FreeSpace.Web/Api/Endpoints</code>.</td></tr>
+<tr><td>Read-only</td><td>Prefer <code>SELECT</code> only. Editing rows by hand can break the rules the application enforces.</td></tr></tbody></table>
+<div class="callout tip"><b class="t">A reading order for the code</b><p>1) the class diagram and schema (chapter 5); 2) <code>FreeSpace.Domain</code>, the rules; 3) one use case end to end: <code>Api/Endpoints/OccupancyEndpoints.cs</code> &rarr; <code>OccupancyService</code> &rarr; <code>PostgresOccupancyRepository</code>; 4) <code>wwwroot/js</code>, the pages; 5) the tests beside each project, which show how each class is meant to behave.</p></div>
+
+<h1 class="chapter" id="ch4"><span class="num">4</span>File hierarchy</h1>
+<p>The delivered archive has three top-level folders. <code>FreeSpace/</code> is the solution; <code>class-diagram/</code> and <code>room-db-schema/</code> are the design documents it was built from.</p>
+<pre class="tree"><code>FreeSpace/
+├─ FreeSpace.slnx            solution file
+├─ global.json               pins the .NET SDK (10.0.100, roll forward to the latest feature band)
+├─ Directory.Build.props     shared build rules: net10.0, nullable, warnings as errors
+├─ README.md                 overview, versions, run and test commands, limitations
+├─ requirements.txt          technologies the host needs
+├─ docs/
+│  ├─ security-review.md     step-14 OWASP review: findings, fixes, limitations
+│  ├─ Free-Space-User-Manual.pdf   this manual
+│  └─ manual/                sources of this manual and its build script
+├─ scripts/
+│  ├─ install-requirements.sh / .ps1   check and install prerequisites
+│  └─ start-pg18-sandbox.sh  starts the sandbox PostgreSQL used by the tests
+├─ tools/
+│  ├─ check_test_counts.py        5-10 cases per tested method (.NET)
+│  ├─ check_js_test_counts.py     same rule for the client tests
+│  ├─ check_diagram_conformance.py  class diagram vs code
+│  └─ qr-crossvalidate/           decodes generated QR codes with an independent reader
+├─ src/
+│  ├─ FreeSpace.Domain/
+│  │  ├─ Users/     User, Instructor, Admin, Permission, PermissionCodes, PasswordHash
+│  │  ├─ Rooms/     Room, LectureHall, Lab, ScheduleSlot, QRCode
+│  │  ├─ Devices/   Device, DeviceStatus, ScanChallenge, ScanMessage
+│  │  ├─ Usage/     OccupancySession, UsageReport, UsageReportEntry, CheckOutType
+│  │  ├─ Qr/        QR code encoder (Reed-Solomon, masks, SVG renderer)
+│  │  └─ Common/    Guard, domain exceptions
+│  ├─ FreeSpace.Application/
+│  │  ├─ Auth/  Users/  Rooms/ (RoomService, ScheduleService)  Devices/
+│  │  ├─ Occupancy/  Reports/  Realtime/ (RoomStatusPublisher)
+│  │  ├─ Security/  LoginThrottle, SessionTokens, TokenRevocation
+│  │  └─ Abstractions/  repository interfaces, attestation, realtime contracts
+│  ├─ FreeSpace.Infrastructure/
+│  │  ├─ Postgres/     wire-protocol client: connection, pool, SCRAM, TLS, value codecs
+│  │  ├─ Persistence/  Postgres*Repository classes, Migrator, EnumLabels
+│  │  ├─ Migrations/   0001_initial_schema.sql (embedded resource)
+│  │  └─ Time/         clock with microsecond precision
+│  └─ FreeSpace.Web/
+│     ├─ Program.cs, FreeSpaceApplication.cs   start-up and dependency wiring
+│     ├─ appsettings.json, appsettings.Development.json
+│     ├─ Configuration/FreeSpaceSettings.cs    every setting, with validation
+│     ├─ Api/          Dtos, Mapping, ApiExceptionMiddleware, Endpoints/ (Auth, Rooms, Schedule, Devices, Occupancy, Reports, Users, Stream)
+│     ├─ Security/     session cookie, CSRF guard, headers, rate limiting, audit log
+│     ├─ Hosting/      StartupInitializer, StartupDiagnostics (plain-language start-up errors), MaintenanceWorker
+│     ├─ Lan/          local-network mode: address choice, self-signed HTTPS certificate, banner
+│     ├─ Setup/        the 'setup' command and the freespace.local.json loader
+│     └─ wwwroot/
+│        ├─ index.html board.html devices.html scan.html account.html
+│        ├─ admin/     rooms, schedule, devices, users, reports (.html)
+│        ├─ css/freespace.css    design tokens and all styles
+│        ├─ js/        layout.js, ui.js, pages/ (one script per page), core/ (pure logic)
+│        ├─ fonts/     Bricolage Grotesque (SIL OFL licence included)
+│        └─ img/       logo and favicon
+└─ tests/
+   ├─ FreeSpace.TestKit/            in-house test runner and assertions
+   ├─ FreeSpace.TestKit.Tests/      tests of the runner itself
+   ├─ FreeSpace.Domain.Tests/  Application.Tests/  Infrastructure.Tests/  Web.Tests/
+   └─ FreeSpace.Web.Client.Tests/   core/ (unit), e2e/ (journey, layout, smoke), test-results/ui (screenshots)
+
+class-diagram/     domain.puml, services.puml (sources), *-class-diagram.png, style.iuml
+room-db-schema/    schema.sql, schema_test.sql, database-schema.md, schema-erd.png, erd.mmd, gen_erd.py</code></pre>
+<div class="callout note"><b class="t">Not in the archive</b><p><code>bin/</code>, <code>obj/</code> and <code>node_modules/</code> are build output and are recreated by the build. <code>test-results/*.tsv</code> are generated by each test run.</p></div>
+
+<h1 class="chapter" id="ch5"><span class="num">5</span>Locating documents</h1>
+<p>Where each document lives and which part of the system it describes.</p>
+<table><thead><tr><th>Document</th><th>Location</th><th>Relates to</th></tr></thead><tbody>
+<tr><td>Overview, versions, run and test commands</td><td><code>FreeSpace/README.md</code></td><td>The whole project; the .NET version deviation; the Npgsql/xUnit swap path</td></tr>
+<tr><td>Host requirements</td><td><code>FreeSpace/requirements.txt</code>, <code>scripts/install-requirements.*</code></td><td>Setting up a machine</td></tr>
+<tr><td>This user manual</td><td><code>FreeSpace/docs/Free-Space-User-Manual.pdf</code> (sources in <code>docs/manual</code>)</td><td>Users and developers</td></tr>
+<tr><td>Security review (OWASP Top 10:2025)</td><td><code>FreeSpace/docs/security-review.md</code></td><td>Findings F-01 to F-07, what was reviewed and sound, known limitations, final test counts</td></tr>
+<tr><td>Domain class diagram</td><td><code>class-diagram/domain.puml</code>, <code>domain-class-diagram.png</code></td><td><code>src/FreeSpace.Domain</code>: entities, attributes, associations, inheritance</td></tr>
+<tr><td>Service class diagram</td><td><code>class-diagram/services.puml</code>, <code>services-class-diagram.png</code></td><td><code>src/FreeSpace.Application</code>: services and their operations</td></tr>
+<tr><td>Diagram style</td><td><code>class-diagram/style.iuml</code></td><td>Shared look of both diagrams</td></tr>
+<tr><td>Database design and class-to-table rules</td><td><code>room-db-schema/database-schema.md</code></td><td>Mapping from the class diagram to tables, keys and constraints</td></tr>
+<tr><td>Original schema and its tests</td><td><code>room-db-schema/schema.sql</code>, <code>schema_test.sql</code></td><td>The design-time DDL and 26 behavioural checks</td></tr>
+<tr><td>ER diagram</td><td><code>room-db-schema/schema-erd.png</code>, <code>erd.mmd</code>, <code>gen_erd.py</code></td><td>Entity-relationship picture generated from the live catalogue</td></tr>
+<tr><td>Schema as deployed</td><td><code>src/FreeSpace.Infrastructure/Migrations/0001_initial_schema.sql</code></td><td>What the application actually creates at start-up</td></tr>
+<tr><td>Settings reference</td><td><code>src/FreeSpace.Web/Configuration/FreeSpaceSettings.cs</code>, chapter 7 here</td><td>Every configuration key, default and validation</td></tr>
+<tr><td>Test counting and conformance tools</td><td><code>FreeSpace/tools</code></td><td>Quality rules: 5-10 cases per method; diagram versus code</td></tr>
+<tr><td>QR cross-validation</td><td><code>tools/qr-crossvalidate/README.md</code></td><td>Proof that the QR encoder output is decodable by an independent reader</td></tr>
+<tr><td>UI screenshots</td><td><code>tests/FreeSpace.Web.Client.Tests/test-results/ui</code></td><td>Each page at desktop, tablet, phone and small-phone widths, from the last layout run</td></tr>
+<tr><td>Analysis documents (idea, requirements, use cases, user stories)</td><td>Supplied by your team (<code>.docx</code>); not copied into the archive</td><td>Source of the class diagram and of this system's behaviour</td></tr>
+</tbody></table>
+<h2>Where the design and the code differ</h2>
+<p>The diagrams were not changed. The code departs from them in these deliberate, machine-checked ways (<code>tools/check_diagram_conformance.py</code>): <code>DeviceVerificationService</code> is part of <code>DeviceService</code>; <code>approveDevice</code> and <code>revokeDevice</code> live in <code>DeviceService</code>; <code>Instructor.getApprovedDevices()</code> is <code>DeviceService.ListMyDevicesAsync</code>; <code>Device.requestedAt</code> is <code>EnrolledAt</code>. In the database: <code>uuidv7()</code> defaults, extra occupant columns on the <code>v_room_status</code> view, and a case-insensitive unique room code.</p>
+
+<h1 class="chapter" id="ch6"><span class="num">6</span>How a request flows</h1>
+<p>Example: an instructor checks in.</p>
+<div class="flow"><div><b>Browser</b><code>scan.js</code> signs the challenge with the phone key</div><div class="arrow">&rarr;</div><div><b>Middleware</b>headers, rate limit, CSRF check, audit</div><div class="arrow">&rarr;</div><div><b>Endpoint</b><code>OccupancyEndpoints</code> reads the session</div><div class="arrow">&rarr;</div><div><b>Service</b><code>OccupancyService</code> applies the rules</div><div class="arrow">&rarr;</div><div><b>Repository</b>SQL with bound parameters</div></div>
+<ol class="steps"><li>The page asks the server for a one-time challenge for the room and phone.</li><li>It signs the challenge plus the QR token with the private key held in the browser's storage.</li><li>The endpoint authenticates the session cookie and loads the user's permissions from the database (never from the cookie).</li><li><code>OccupancyService</code> verifies the signature against the stored public key, checks the room is free and the user is not already in a room, and creates the occupancy session.</li><li>The publisher notifies the live stream; every open board receives the new status.</li><li>The <code>MaintenanceWorker</code> releases the room when its time ends, if nobody checked out.</li></ol>
+<p>Errors always come back as <code>application/problem+json</code> (RFC 9457) with a stable machine-readable type, which the pages turn into the messages in chapter 2.</p>
+
+<h1 class="chapter" id="ch7"><span class="num">7</span>Configuration reference</h1>
+<p>Settings use the .NET configuration system, so each can come from <code>appsettings*.json</code> or an environment variable with <code>__</code> for nesting, for example <code>FreeSpace__PublicBaseUrl</code>.</p>
+<table><thead><tr><th>Key</th><th>Default</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>FreeSpace:ConnectionString</code></td><td>required</td><td>PostgreSQL. TLS is required for any non-loopback host unless <code>Ssl Mode=Disable</code> is written explicitly.</td></tr>
+<tr><td><code>FreeSpace:PublicBaseUrl</code></td><td>required</td><td>Public origin printed into QR codes.</td></tr>
+<tr><td><code>FreeSpace:SessionSigningKey</code></td><td>required in production</td><td>Base64 key, at least 32 bytes. Create one with <code>openssl rand -base64 48</code>.</td></tr>
+<tr><td><code>AllowedHosts</code></td><td>required in production</td><td>Semicolon-separated host names. <code>*</code> or empty is refused outside Development.</td></tr>
+<tr><td><code>FreeSpace:Bootstrap:AdminUsername / AdminPassword</code></td><td>none</td><td>Creates the first administrator once; set both or neither.</td></tr>
+<tr><td><code>FreeSpace:TimeZoneId</code></td><td><code>Africa/Cairo</code></td><td>Time zone of the weekly timetable.</td></tr>
+<tr><td><code>FreeSpace:SessionHours</code></td><td>8</td><td>Session lifetime.</td></tr>
+<tr><td><code>FreeSpace:PasswordIterations</code></td><td>600000</td><td>PBKDF2-HMAC-SHA256 cost.</td></tr>
+<tr><td><code>FreeSpace:LoginRequestsPerMinute</code> / <code>ApiRequestsPerMinute</code></td><td>20 / 600</td><td>Per client address.</td></tr>
+<tr><td><code>FreeSpace:AccountLockoutFailures</code></td><td>50</td><td>Failures for one username from all addresses before a 5-minute account lock.</td></tr>
+<tr><td><code>FreeSpace:MaximumLiveStreams</code> / <code>LiveStreamRecheckSeconds</code></td><td>500 / 15</td><td>Board connections and how often each re-validates its session.</td></tr>
+<tr><td><code>FreeSpace:AutoCheckoutIntervalSeconds</code></td><td>30</td><td>How often the worker looks for ended bookings.</td></tr>
+<tr><td><code>FreeSpace:SecureCookies</code></td><td>true</td><td>Turn off only for plain-HTTP development.</td></tr>
+<tr><td><code>FreeSpace:Lan:Enabled</code></td><td>false (setup turns it on)</td><td>Local-network mode: HTTPS on every adapter with a self-made certificate; derives <code>PublicBaseUrl</code> and <code>AllowedHosts</code> when they are not set.</td></tr>
+<tr><td><code>FreeSpace:Lan:HttpsPort</code> / <code>Address</code> / <code>CertificatePath</code></td><td>5443 / automatic / <code>data/lan-certificate.pfx</code></td><td>Port, a pinned address for QR codes and phones, and where the certificate is kept.</td></tr>
+<tr><td><code>FreeSpace:LocalConfigFile</code></td><td><code>freespace.local.json</code> in the current folder</td><td>File written by <code>setup</code>; lowest priority after appsettings, so environment variables and the command line win.</td></tr>
+<tr><td><code>FreeSpace:TrustForwardedHeaders</code></td><td>false</td><td>Turn on behind a reverse proxy so limits and logs see the real client address.</td></tr></tbody></table>
+<div class="callout warn"><b class="t">Development secrets</b><p>The sandbox database role <code>freespace_app</code> exists only for development and testing. Never use them in production.</p></div>
+
+<h1 class="chapter" id="ch8"><span class="num">8</span>Security and operations</h1>
+<h2>8.1 What protects the system</h2>
+<ul><li>Passwords: PBKDF2-HMAC-SHA256, 600 000 iterations, per-user salt; session cookie is <code>HttpOnly</code>, <code>SameSite=Strict</code>, <code>Secure</code>.</li><li>Every state-changing API call needs the <code>X-Requested-With</code> header and a matching <code>Origin</code>; a strict content security policy forbids inline scripts.</li><li>Permissions are re-read from the database on each request, so a change takes effect immediately, and the live board closes if its session is no longer valid.</li><li>All SQL uses bound parameters.</li></ul>
+<h2>8.2 Audit log</h2>
+<p>Security events are written to the log category <code>FreeSpace.Audit</code>: sign-in success, failure and lock-out, every refused request (401, 403, 429), and every successful change with who did it and to what. Passwords and tokens are never logged. Route this category to your log store and alert on repeated warnings.</p>
+<h2>8.3 Running behind a reverse proxy</h2>
+<ol class="steps"><li>Terminate TLS at the proxy and forward <code>X-Forwarded-For</code> and <code>X-Forwarded-Proto</code>.</li><li>Set <code>FreeSpace__TrustForwardedHeaders=true</code> and list your public host in <code>AllowedHosts</code>.</li><li>Do not expose the application port directly to the internet when forwarded headers are trusted.</li></ol>
+<h2>8.4 Known limitations</h2>
+<ul><li>Lock-outs and sign-out lists are kept in memory: run a single instance; a restart forgets them (tokens still expire).</li><li>A photographed door QR code together with an <em>approved</em> phone could check in from elsewhere; the QR code alone is useless.</li><li>A few multi-row operations are not atomic and the live board is fed by in-process events. Details: <code>docs/security-review.md</code>.</li></ul>
+
+<h1 class="chapter" id="ch9"><span class="num">9</span>Troubleshooting and FAQ</h1>
+<table><thead><tr><th>Problem</th><th>Likely cause and fix</th></tr></thead><tbody>
+<tr><td>Application will not start: "AllowedHosts must list..."</td><td>Production needs explicit host names. Set <code>AllowedHosts</code> (chapter 7).</td></tr>
+<tr><td>"Cannot reach PostgreSQL ... connection was refused"</td><td>PostgreSQL is not running or is on another port. Start the service, then run the <code>setup</code> command from chapter 3.</td></tr>
+<tr><td>Phone opens the address but nothing loads</td><td>Windows Firewall blocks the port (see 3.2a), or the phone is on a different network than the computer.</td></tr>
+<tr><td>Scanned QR code says the site cannot be reached</td><td>The computer's address changed after the code was printed. Reprint, or pin <code>FreeSpace:Lan:Address</code>.</td></tr>
+<tr><td>Application will not start: setting out of range or missing</td><td>The message names the key. Fix the value in configuration.</td></tr>
+<tr><td>Database connection refused or "TLS required"</td><td>Remote hosts must offer TLS. Fix the server, or write <code>Ssl Mode=Disable</code> explicitly on a trusted private network.</td></tr>
+<tr><td>Everyone shares one rate-limit bucket</td><td>Behind a proxy without <code>TrustForwardedHeaders=true</code>.</td></tr>
+<tr><td>Users are signed out after every restart (development)</td><td>Development uses a random signing key per process. Set <code>SessionSigningKey</code>.</td></tr>
+<tr><td>Phone cannot register: secure connection needed</td><td>Use the <code>https</code> address; browsers only allow the key store on secure origins.</td></tr>
+<tr><td>Instructor cannot register a sixth phone</td><td>Limit is 5 live phones. An administrator revokes an old one.</td></tr>
+<tr><td>Integration tests fail to connect</td><td>PostgreSQL not running, or <code>FREESPACE_TEST_DB</code> unset or not allowed to create databases.</td></tr>
+<tr><td>A test group fails the count check</td><td>Each tested method needs 5 to 10 cases; add or merge cases.</td></tr>
+<tr><td>The layout test cannot start the server</td><td>Build <code>src/FreeSpace.Web</code> in Release first.</td></tr></tbody></table>
+<h2>Frequently asked</h2>
+<p><strong>Can I use the site on a phone?</strong> Yes. Pages are built for widths from a small phone to a desktop, with large text and touch targets.</p>
+<p><strong>Is there a dark mode?</strong> No. The red-brown palette is chosen to be easy on the eyes, so none is needed. This manual uses the same palette.</p>
+<p><strong>Why does the board show my local time?</strong> Times on the board follow your browser's time zone; the timetable follows the system time zone setting.</p>
+<p><strong>What happens to history when a user or room is removed?</strong> Users are deactivated, not erased, and rooms with history cannot be deleted, so reports stay correct.</p>
+
+<h1 class="chapter" id="ch11"><span class="num">10</span>First run and demo: problems met and fixes</h1>
+<p>This chapter records what went wrong the first time the project was started on a Windows laptop and shown to a phone over Wi-Fi, in the order it happened, with the cause and the fix. Most of these messages now appear as a plain explanation instead of a stack trace.</p>
+<table><thead><tr><th>#</th><th>What you see</th><th>Cause and fix</th></tr></thead><tbody>
+<tr><td>1</td><td><code>SocketException (10061)</code> or "Cannot reach PostgreSQL ... connection was refused"</td><td>PostgreSQL is not running, or the connection string points at the wrong port. Start the PostgreSQL service, then run <code>dotnet run --project src/FreeSpace.Web -c Release -- setup</code> once. It creates the database, a database user, the secret keys and the first administrator, and saves them in <code>freespace.local.json</code>.</td></tr>
+<tr><td>2</td><td>"Configuration problem ... is required"</td><td>A setting is missing because <code>setup</code> has not been run on this machine. Run it (item 1).</td></tr>
+<tr><td>3</td><td><code>CryptographicException: Key not valid for use in specified state</code> (Windows)</td><td>The HTTPS certificate was re-exported after loading, and Windows marks a loaded key as non-exportable. Fixed: the certificate file is now written directly when created and loaded as exportable. If you see "Could not create or read the HTTPS certificate", delete <code>data/lan-certificate.pfx</code> and start again, or set <code>FreeSpace__Lan__Enabled=false</code> to run without local-network mode.</td></tr>
+<tr><td>4</td><td><code>PgException: permission denied for schema public</code></td><td>Since PostgreSQL 15 an ordinary user cannot create tables in a database it does not own. This happens when the database already existed (made by hand as <code>postgres</code>). Fixed: <code>setup</code> now grants the application user access. Run <code>setup --force</code> to apply it, or as <code>postgres</code> run <code>GRANT ALL ON SCHEMA public TO freespace_app;</code> in that database.</td></tr>
+<tr><td>5</td><td>A second <code>setup</code> says the file already exists</td><td>Intended: it protects the saved secrets. Use <code>--force</code> to redo it (new passwords, data kept).</td></tr>
+<tr><td>6</td><td>Phone: <code>ERR_CONNECTION_TIMED_OUT</code> while the laptop works</td><td>See "Firewall checks" below.</td></tr>
+<tr><td>7</td><td>Phone: <code>ERR_EMPTY_RESPONSE</code> after the firewall is open</td><td>The address was typed without <code>https://</code>. Use <code>https://&lt;address&gt;:5443</code> and accept the certificate warning once.</td></tr>
+<tr><td>8</td><td>Scanned QR code does not open</td><td>The code stores the address from when it was printed. If the laptop's address changed, print the code again, or pin one with <code>FreeSpace__Lan__Address</code>.</td></tr></tbody></table>
+<h2>Firewall checks (phone cannot connect)</h2>
+<ol>
+<li><strong>Use the right address.</strong> The phone can only reach the laptop address that shares its first three numbers (for example both <code>192.168.1.x</code>). The other addresses printed belong to virtual adapters.</li>
+<li><strong>Allow the port</strong> in an administrator PowerShell: <code>netsh advfirewall firewall add rule name="Free Space" dir=in action=allow protocol=TCP localport=5443 profile=any</code>. Check it with <code>netsh advfirewall firewall show rule name="Free Space"</code>. Running the command more than once only creates harmless duplicates.</li>
+<li><strong>Find a hidden Block rule.</strong> If the rule is correct but the phone still times out, and everything works with the firewall off, a Block rule is overriding it (Block always beats Allow). Windows makes one when the <em>Allow access?</em> dialog for the program is closed or cancelled. List them with <code>Get-NetFirewallApplicationFilter | Where-Object { $_.Program -like "*freespace.web.exe" } | Get-NetFirewallRule | Where-Object { $_.Action -eq "Block" }</code>, and remove them by adding <code>| Remove-NetFirewallRule</code> to the same command.</li>
+<li><strong>Test with the firewall off for 30 seconds</strong> (<code>netsh advfirewall set allprofiles state off</code>, then <code>on</code> again straight afterwards) to tell a firewall problem from a router problem.</li>
+<li><strong>Router isolation.</strong> College, guest and public Wi-Fi often stop devices from talking to each other. No laptop setting fixes that. Use a hotspot: your phone's, or the laptop's (Windows <em>Mobile hotspot</em>, where the laptop is always <code>192.168.137.1</code>, so set <code>FreeSpace__Lan__Address=192.168.137.1</code> and restart).</li></ol>
+<div class="callout warn"><b class="t">Turn the firewall back on</b><p>Never leave Windows Firewall off after a test. The aim is to find the blocking rule and remove it, not to run without protection.</p></div>
+<h2>Demo walk-through</h2>
+<table><thead><tr><th>Step</th><th>Where</th><th>Do this</th></tr></thead><tbody>
+<tr><td>1</td><td>PC, as administrator</td><td><strong>Manage rooms</strong> &rarr; New room (for example code <code>A101</code>, default booking 5&ndash;10 minutes so the automatic release is easy to watch).</td></tr>
+<tr><td>2</td><td>PC, as administrator</td><td><strong>Users</strong> &rarr; create an instructor (username, password, employee ID, title).</td></tr>
+<tr><td>3</td><td>PC, as administrator</td><td>On the room's row press <strong>Print</strong> in the QR code column and show or print the sign.</td></tr>
+<tr><td>4</td><td>Phone</td><td>Open <code>https://&lt;address&gt;:5443</code>, sign in as the <em>instructor</em>, open <strong>My phones</strong> and press <strong>Register this phone</strong>. It shows Waiting for approval.</td></tr>
+<tr><td>5</td><td>PC, as administrator</td><td><strong>Phones</strong> &rarr; Waiting for approval. Check the fingerprint matches the one on the phone, then press <strong>Approve</strong>.</td></tr>
+<tr><td>6</td><td>Phone</td><td>Scan the room's QR code with the camera. The page shows <em>You are in</em> and the room turns occupied on the PC's board.</td></tr>
+<tr><td>7</td><td>Phone or wait</td><td>Press <strong>Check out now</strong>, or let the booked time end and the room releases itself.</td></tr></tbody></table>
+<div class="callout tip"><b class="t">Use two accounts</b><p>Phones are registered to whichever account is signed in on them. Keep the administrator on the PC and the instructor on the phone. Change the administrator's password after the first sign-in (Account &rarr; Change password); it signs you out, so sign in again.</p></div>
+
+<h1 class="chapter" id="ch10"><span class="num">A</span>Appendices</h1>
+<h2>A. Permissions</h2>
+<table><thead><tr><th>Code</th><th>Grants</th><th>Menu entries</th></tr></thead><tbody>
+<tr><td><code>VIEW_ROOMS</code></td><td>Read rooms and the live board</td><td>Rooms</td></tr>
+<tr><td><code>CHECK_IN</code></td><td>Register phones, check in and out</td><td>My phones</td></tr>
+<tr><td><code>MANAGE_ROOMS</code></td><td>Create, edit, delete rooms; QR codes; timetable</td><td>Manage rooms, Timetable</td></tr>
+<tr><td><code>MANAGE_DEVICES</code></td><td>Approve and revoke phones</td><td>Phones</td></tr>
+<tr><td><code>MANAGE_USERS</code></td><td>Create and manage accounts and permissions</td><td>Users</td></tr>
+<tr><td><code>VIEW_REPORTS</code></td><td>Generate and read usage reports</td><td>Reports</td></tr></tbody></table>
+<h2>B. Glossary</h2>
+<table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>Check-in / check-out</td><td>Claiming and releasing a room. Check-out can be manual or automatic when time ends.</td></tr>
+<tr><td>Device (phone)</td><td>A phone registered by an instructor, identified by its public key.</td></tr>
+<tr><td>Fingerprint</td><td>Short digest of a phone's public key, used to confirm it is the right phone at approval.</td></tr>
+<tr><td>Challenge</td><td>A one-time value the server sends; the phone signs it to prove it holds the private key.</td></tr>
+<tr><td>Occupancy session</td><td>One stay of one instructor in one room, from check-in to check-out.</td></tr>
+<tr><td>Utilisation</td><td>Time actually used divided by time scheduled, in a report.</td></tr>
+<tr><td>Soft delete</td><td>Deactivating a record instead of erasing it, so history stays valid.</td></tr></tbody></table>
+<h2>C. Test suites at release</h2>
+<table><thead><tr><th>Suite</th><th>Cases</th></tr></thead><tbody>
+<tr><td>Domain</td><td>1 021</td></tr><tr><td>Application</td><td>694</td></tr><tr><td>Infrastructure (real PostgreSQL 18.6)</td><td>824</td></tr><tr><td>Web (real server and database)</td><td>668</td></tr><tr><td>TestKit</td><td>160</td></tr><tr><td>Client unit</td><td>518</td></tr><tr><td>Browser journey / layout</td><td>23 / 25</td></tr></tbody></table>

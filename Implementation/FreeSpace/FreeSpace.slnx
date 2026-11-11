@@ -1,0 +1,16 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/FreeSpace.Application/FreeSpace.Application.csproj" />
+    <Project Path="src/FreeSpace.Domain/FreeSpace.Domain.csproj" />
+    <Project Path="src/FreeSpace.Infrastructure/FreeSpace.Infrastructure.csproj" />
+    <Project Path="src/FreeSpace.Web/FreeSpace.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/FreeSpace.Application.Tests/FreeSpace.Application.Tests.csproj" />
+    <Project Path="tests/FreeSpace.Domain.Tests/FreeSpace.Domain.Tests.csproj" />
+    <Project Path="tests/FreeSpace.Infrastructure.Tests/FreeSpace.Infrastructure.Tests.csproj" />
+    <Project Path="tests/FreeSpace.TestKit.Tests/FreeSpace.TestKit.Tests.csproj" />
+    <Project Path="tests/FreeSpace.Web.Tests/FreeSpace.Web.Tests.csproj" />
+    <Project Path="tests/FreeSpace.TestKit/FreeSpace.TestKit.csproj" />
+  </Folder>
+</Solution>
