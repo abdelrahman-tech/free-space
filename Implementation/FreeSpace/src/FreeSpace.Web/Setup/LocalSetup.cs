@@ -5,7 +5,7 @@ namespace FreeSpace.Web.Setup;
 
 public sealed class SetupException(string message) : Exception(message);
 
-public sealed record SetupResult(bool CreatedRole, bool CreatedDatabase, string RoleName, string DatabaseName, string AdminUsername, string AdminPassword, string ConfigPath);
+public sealed record SetupResult(bool CreatedRole, bool CreatedDatabase, string RoleName, string DatabaseName, string AdminUsername, string? AdminPassword, string ConfigPath, bool ExistingAccountsKept);
 
 /// <summary>
 /// First-run setup for a local machine: with a PostgreSQL administrator login it creates a least-privilege application role and an
@@ -42,24 +42,29 @@ public static class LocalSetup
 
         // PostgreSQL 15+ no longer lets ordinary users create tables in "public". A database made by hand (owned by the administrator)
         // would reject the migrations, so the role is granted the schema explicitly; it is a no-op for a database the role owns.
+        bool existingAccounts;
         await using (PgConnection target = await PgConnection.OpenAsync(superuser with { Database = arguments.DatabaseName }, cancellationToken))
+        {
             await target.ExecuteAsync($"GRANT USAGE, CREATE ON SCHEMA public TO \"{arguments.RoleName}\"", null, cancellationToken);
+            // The application only creates its first administrator in an empty system. A password generated here would never take effect
+            // if accounts already exist, so none is generated and the existing sign-ins are left alone.
+            existingAccounts = (await target.QueryAsync("SELECT to_regclass('public.users') IS NOT NULL", null, cancellationToken)).Rows[0].GetBoolean(0)
+                && (await target.QueryAsync("SELECT 1 FROM users LIMIT 1", null, cancellationToken)).Rows.Count > 0;
+        }
 
         string connectionString = $"Host={arguments.Host};Port={arguments.Port};Database={arguments.DatabaseName};Username={arguments.RoleName};Password={rolePassword}";
-        var document = new
+        Dictionary<string, object> section = new()
         {
-            FreeSpace = new
-            {
-                ConnectionString = connectionString,
-                SessionSigningKey = SetupSecrets.SigningKey(),
-                SecureCookies = true,
-                Lan = new { Enabled = true },
-                Bootstrap = new { AdminUsername = arguments.AdminUsername, AdminPassword = adminPassword },
-            },
+            ["ConnectionString"] = connectionString,
+            ["SessionSigningKey"] = SetupSecrets.SigningKey(),
+            ["SecureCookies"] = true,
+            ["Lan"] = new { Enabled = true },
         };
+        if (!existingAccounts) section["Bootstrap"] = new { AdminUsername = arguments.AdminUsername, AdminPassword = adminPassword };
+        var document = new { FreeSpace = section };
         if (Path.GetDirectoryName(arguments.OutputPath) is { Length: > 0 } folder) Directory.CreateDirectory(folder);
         await File.WriteAllTextAsync(arguments.OutputPath, JsonSerializer.Serialize(document, new JsonSerializerOptions { WriteIndented = true }), cancellationToken);
         if (!OperatingSystem.IsWindows()) File.SetUnixFileMode(arguments.OutputPath, UnixFileMode.UserRead | UnixFileMode.UserWrite);   // holds secrets
-        return new SetupResult(createdRole, createdDatabase, arguments.RoleName, arguments.DatabaseName, arguments.AdminUsername, adminPassword, arguments.OutputPath);
+        return new SetupResult(createdRole, createdDatabase, arguments.RoleName, arguments.DatabaseName, arguments.AdminUsername, existingAccounts ? null : adminPassword, arguments.OutputPath, existingAccounts);
     }
 }

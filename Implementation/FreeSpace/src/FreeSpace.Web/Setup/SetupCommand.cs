@@ -54,9 +54,17 @@ public static class SetupCommand
         text.AppendLine(result.CreatedRole ? $"  Database user '{result.RoleName}' created." : $"  Database user '{result.RoleName}' already existed; it was given a new password.");
         text.AppendLine(result.CreatedDatabase ? $"  Database '{result.DatabaseName}' created." : $"  Database '{result.DatabaseName}' already existed and was kept.");
         text.AppendLine($"  Settings and generated secrets saved to {result.ConfigPath}").AppendLine("  (keep that file private; it is ignored by git).").AppendLine();
-        text.AppendLine("  First administrator account (shown only now - change the password after signing in):");
-        text.AppendLine($"    username: {result.AdminUsername}");
-        text.AppendLine($"    password: {result.AdminPassword}").AppendLine();
+        if (result.ExistingAccountsKept)
+        {
+            text.AppendLine("  The database already has accounts, so every sign-in is unchanged and no new administrator password was made.");
+            text.AppendLine("  Forgot the administrator password? Set a new one with:").AppendLine("    dotnet run --project src/FreeSpace.Web -c Release -- reset-admin").AppendLine();
+        }
+        else
+        {
+            text.AppendLine("  First administrator account (shown only now - change the password after signing in):");
+            text.AppendLine($"    username: {result.AdminUsername}");
+            text.AppendLine($"    password: {result.AdminPassword}").AppendLine();
+        }
         text.AppendLine("  Start the site with:").AppendLine("    dotnet run --project src/FreeSpace.Web -c Release");
         return text.ToString();
     }

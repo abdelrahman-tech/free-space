@@ -168,4 +168,89 @@ public sealed class LocalSetupTests
         }
         finally { await CleanAsync(arguments); }
     }
+
+    private static async Task<JsonElement> ConfigOfAsync(string output) => JsonDocument.Parse(await File.ReadAllTextAsync(output)).RootElement.GetProperty("FreeSpace").Clone();
+
+    private static async Task SeedUsersTableAsync(SetupArguments arguments, int rows)
+    {
+        // stands in for "the application already ran here": setup only looks at whether users exist
+        await using PgConnection admin = await PgConnection.OpenAsync(Superuser() with { Database = arguments.DatabaseName });
+        await admin.ExecuteAsync("CREATE TABLE IF NOT EXISTS users (user_id int)");
+        for (int row = 0; row < rows; row++) await admin.ExecuteAsync($"INSERT INTO users VALUES ({row})");
+    }
+
+    [Fact]
+    public async Task RunExisting_DatabaseAlreadyHasUsers_NoNewAdministratorPasswordIsOffered()
+    {
+        (SetupArguments arguments, _) = ArgumentsFor(NewSuffix(), force: true);
+        try
+        {
+            await LocalSetup.RunAsync(arguments, CancellationToken.None);
+            await SeedUsersTableAsync(arguments, 1);
+            SetupResult second = await LocalSetup.RunAsync(arguments, CancellationToken.None);
+            Assert.Null(second.AdminPassword);
+            Assert.True(second.ExistingAccountsKept);
+        }
+        finally { await CleanAsync(arguments); }
+    }
+
+    [Fact]
+    public async Task RunExisting_DatabaseAlreadyHasUsers_TheFileCarriesNoBootstrapSection()
+    {
+        (SetupArguments arguments, string output) = ArgumentsFor(NewSuffix(), force: true);
+        try
+        {
+            await LocalSetup.RunAsync(arguments, CancellationToken.None);
+            await SeedUsersTableAsync(arguments, 2);
+            await LocalSetup.RunAsync(arguments, CancellationToken.None);
+            Assert.False((await ConfigOfAsync(output)).TryGetProperty("Bootstrap", out _));
+        }
+        finally { await CleanAsync(arguments); }
+    }
+
+    [Fact]
+    public async Task RunExisting_DatabaseAlreadyHasUsers_ConnectionAndKeyAreStillWritten()
+    {
+        (SetupArguments arguments, string output) = ArgumentsFor(NewSuffix(), force: true);
+        try
+        {
+            await LocalSetup.RunAsync(arguments, CancellationToken.None);
+            await SeedUsersTableAsync(arguments, 1);
+            await LocalSetup.RunAsync(arguments, CancellationToken.None);
+            JsonElement config = await ConfigOfAsync(output);
+            await using PgConnection connection = await PgConnection.OpenAsync(PgConnectionSettings.Parse(config.GetProperty("ConnectionString").GetString()!));
+            Assert.Equal(1, (await connection.QueryAsync("SELECT 1")).Rows.Count);
+            Assert.True(Convert.FromBase64String(config.GetProperty("SessionSigningKey").GetString()!).Length >= 32);
+        }
+        finally { await CleanAsync(arguments); }
+    }
+
+    [Fact]
+    public async Task RunExisting_UsersTableExistsButIsEmpty_StillCreatesTheFirstAdministrator()
+    {
+        (SetupArguments arguments, string output) = ArgumentsFor(NewSuffix(), force: true);
+        try
+        {
+            await LocalSetup.RunAsync(arguments, CancellationToken.None);
+            await SeedUsersTableAsync(arguments, 0);
+            SetupResult second = await LocalSetup.RunAsync(arguments, CancellationToken.None);
+            Assert.False(second.ExistingAccountsKept);
+            Assert.True((await ConfigOfAsync(output)).TryGetProperty("Bootstrap", out _));
+        }
+        finally { await CleanAsync(arguments); }
+    }
+
+    [Fact]
+    public async Task RunExisting_FreshDatabase_CreatesTheFirstAdministrator()
+    {
+        (SetupArguments arguments, string output) = ArgumentsFor(NewSuffix());
+        try
+        {
+            SetupResult result = await LocalSetup.RunAsync(arguments, CancellationToken.None);
+            Assert.False(result.ExistingAccountsKept);
+            Assert.NotNull(result.AdminPassword);
+            Assert.True((await ConfigOfAsync(output)).TryGetProperty("Bootstrap", out _));
+        }
+        finally { await CleanAsync(arguments); }
+    }
 }

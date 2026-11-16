@@ -5,6 +5,9 @@ using FreeSpace.Web.Hosting;
 if (args.Length > 0 && args[0].Equals("setup", StringComparison.OrdinalIgnoreCase))
     return await FreeSpace.Web.Setup.SetupCommand.ExecuteAsync(args[1..], Console.Out, Console.Error, PromptForPassword, CancellationToken.None);
 
+if (args.Length > 0 && args[0].Equals("reset-admin", StringComparison.OrdinalIgnoreCase))
+    return await FreeSpace.Web.Setup.AccountRecoveryCommand.ExecuteAsync(args[1..], Console.Out, Console.Error, CancellationToken.None);
+
 try
 {
     WebApplication app = await FreeSpaceApplication.CreateAsync(args);

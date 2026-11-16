@@ -7,7 +7,7 @@ namespace FreeSpace.Web.Tests.Setup;
 /// <summary>The command a first-time user actually types; its output is the only place the generated administrator password is shown.</summary>
 public sealed class SetupCommandTests
 {
-    private static SetupResult Result() => new(true, true, "freespace_app", "freespace", "admin", "Abc123-Def456-Ghi789", "C:\\work\\freespace.local.json");
+    private static SetupResult Result() => new(true, true, "freespace_app", "freespace", "admin", "Abc123-Def456-Ghi789", "C:\\work\\freespace.local.json", false);
 
     [Fact] public void Summarize_ShowsTheAdministratorLoginOnce() => Assert.Contains("Abc123-Def456-Ghi789", SetupCommand.Summarize(Result()));
 
@@ -20,6 +20,18 @@ public sealed class SetupCommandTests
     [Fact]
     public void Summarize_ReusedRoleAndDatabase_SaysTheyWereReused()
         => Assert.Contains("already existed", SetupCommand.Summarize(Result() with { CreatedDatabase = false, CreatedRole = false }));
+
+    [Fact]
+    public void Summarize_ExistingAccountsKept_PointsAtResetAdminAndPrintsNoPassword()
+    {
+        string text = SetupCommand.Summarize(Result() with { AdminPassword = null, ExistingAccountsKept = true });
+        Assert.Contains("-- reset-admin", text);
+        Assert.DoesNotContain("password:", text);
+    }
+
+    [Fact]
+    public void Summarize_ExistingAccountsKept_SaysThePasswordsAreUnchanged()
+        => Assert.Contains("unchanged", SetupCommand.Summarize(Result() with { AdminPassword = null, ExistingAccountsKept = true }));
 
     [Fact]
     public async Task Execute_BadFlag_ReturnsExitCodeTwoWithTheMessage()

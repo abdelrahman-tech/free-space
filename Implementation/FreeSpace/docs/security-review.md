@@ -38,6 +38,7 @@ OWASP categories that apply to them.
 * **Static QR code.** A photo of the door sign plus an *approved* device allows a check-in from elsewhere; this is inherent to a QR-only design. The signature is bound to the device's private key, so the photo alone is useless without an approved phone.
 * **Races without cross-row transactions:** schedule overlap, removing the last `MANAGE_USERS` holder concurrently, and multi-repository operations (e.g. delete user = deactivate + check out + revoke devices) are not atomic.
 * **No `LISTEN/NOTIFY` consumer:** the live board is fed by in-process events.
+* **`reset-admin` needs no password.** It acts on the database with the saved credentials, so it is available to anyone who can run the program on the server and read `freespace.local.json`; that person could already read and change the data directly. It does not end sessions already open in a running site, because the list of ended sessions lives in that process's memory; they expire after 8 hours, or at once when `setup --force` replaces the signing key. It is not reachable over the network.
 * **Local-network mode uses a self-signed certificate.** It gives encryption and the secure context phones need, but not identity: a device that clicks through the warning cannot tell this site from an impostor on the same Wi-Fi. Acceptable for a demo on a trusted network; for real use put a certificate from a recognised authority in front (see chapter 8.3). The certificate and `freespace.local.json` (database password, signing key, first administrator password) are plain files, protected only by file permissions (owner-only on Linux/macOS; the user's normal folder rights on Windows); both are git-ignored.
 * **Development secrets.** The sandbox database role `freespace_app` / `freespace-sandbox-pw` is a throw-away credential for this build environment. It must not be used in production.
 
@@ -48,7 +49,7 @@ OWASP categories that apply to them.
 | Domain | 1 021 / 1 021 |
 | Application | 694 / 694 |
 | Infrastructure (real PostgreSQL 18.6) | 824 / 824 |
-| Web (real server + database) | 668 / 668 |
+| Web (real server + database) | 689 / 689 |
 | TestKit | 160 / 160 |
 | Client unit (Node) | 518 / 518 |
 | Browser journey (Chromium, 23 steps) | 23 / 23 |
