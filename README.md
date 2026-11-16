@@ -8,7 +8,6 @@ devices and reports.
 * **Database:** PostgreSQL 18.6 (schema in `src/FreeSpace.Infrastructure/Migrations/0001_initial_schema.sql`, applied automatically at start-up).
 * **Front end:** hand-written HTML5, CSS3 and ES modules (no framework, no build step), one font family (Bricolage Grotesque, SIL OFL), warm red-brown palette, usable from phone to desktop.
 
-
 ## Versions, and one honest deviation
 
 | Requested | Built and verified with | Note |
@@ -37,7 +36,7 @@ dotnet run --project src/FreeSpace.Web -c Release -- setup        # asks for the
 dotnet run --project src/FreeSpace.Web -c Release
 ```
 
-`setup` prints the administrator login once. The start-up banner then shows the address for this computer and the one for phones
+`setup` prints the administrator login once (only when the database has no accounts yet). Lost the password? `dotnet run --project src/FreeSpace.Web -c Release -- reset-admin` sets a new one. The start-up banner then shows the address for this computer and the one for phones
 on the same Wi-Fi (for example `https://192.168.1.20:5443`).
 
 * **Why HTTPS?** Phones only allow the browser's crypto features (used to register a phone and sign a check-in) on secure pages. The site makes its own
