@@ -14,7 +14,7 @@ Ziad-amara: زياد محمد أماره\
 sherifashour164: شريف عبد الطيف بسبوني\
 abdelhamedm7md:  عبد الحميد محمد عبد الحميد\
 Dahoomshaheen: عبد الرحمن عبده شاهين\
-Omar55-code:  عمر محمد صبحي عبد الهادي\
+Omar55-code:  عمر محمد صبحي عبد الهادي
 
 
 ## Versions, and one honest deviation
