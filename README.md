@@ -8,6 +8,15 @@ devices and reports.
 * **Database:** PostgreSQL 18.6 (schema in `src/FreeSpace.Infrastructure/Migrations/0001_initial_schema.sql`, applied automatically at start-up).
 * **Front end:** hand-written HTML5, CSS3 and ES modules (no framework, no build step), one font family (Bricolage Grotesque, SIL OFL), warm red-brown palette, usable from phone to desktop.
 
+## Contributors
+abdelrahman-tech: عبد الرحمن هاني
+Ziad-amara: زياد محمد أماره
+sherifashour164: شريف عبد الطيف بسبوني
+abdelhamedm7md:  عبد الحميد محمد عبد الحميد
+Dahoomshaheen: عبد الرحمن عبده شاهين
+Omar55-code:  عمر محمد صبحي عبد الهادي
+
+
 ## Versions, and one honest deviation
 
 | Requested | Built and verified with | Note |
