@@ -9,12 +9,12 @@ devices and reports.
 * **Front end:** hand-written HTML5, CSS3 and ES modules (no framework, no build step), one font family (Bricolage Grotesque, SIL OFL), warm red-brown palette, usable from phone to desktop.
 
 ## Contributors
-abdelrahman-tech: عبد الرحمن هاني
-Ziad-amara: زياد محمد أماره
-sherifashour164: شريف عبد الطيف بسبوني
-abdelhamedm7md:  عبد الحميد محمد عبد الحميد
-Dahoomshaheen: عبد الرحمن عبده شاهين
-Omar55-code:  عمر محمد صبحي عبد الهادي
+abdelrahman-tech: عبد الرحمن هاني\
+Ziad-amara: زياد محمد أماره\
+sherifashour164: شريف عبد الطيف بسبوني\
+abdelhamedm7md:  عبد الحميد محمد عبد الحميد\
+Dahoomshaheen: عبد الرحمن عبده شاهين\
+Omar55-code:  عمر محمد صبحي عبد الهادي\
 
 
 ## Versions, and one honest deviation
